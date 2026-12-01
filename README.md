@@ -30,7 +30,7 @@ Ao término de cada set e ao encerramento da partida, os eventos (`SET_FINALIZAD
 - **Facade (`PartidaFacade`):** fornece uma interface única e simplificada para a interface gráfica, centralizando a inicialização do RocketMQ, início da partida, registro de pontos, consulta de placar e encerramento seguro.
 - **Observer (`ObservadorPartida`, `NotificadorPartida`, `Partida`):** desacopla a regra de negócio da partida da camada de mensageria, notificando o `NotificadorPartida` sempre que um set ou a partida são finalizados para envio ao `RocketMQProducer`.
 
-Documentação detalhada disponível em `doc/padroes-de-projeto.pdf`.
+Documentação detalhada disponível em `doc/PadroesDeProjetoAdara.pdf`.
 
 ## Como executar o projeto
 
