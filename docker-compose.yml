@@ -1,0 +1,71 @@
+services:
+  namesrv:
+    image: apache/rocketmq:5.3.2
+    container_name: volei-rmqnamesrv
+    ports:
+      - "19876:9876"
+    environment:
+      - HEAP_OPTS=-Xms256m -Xmx256m -Xmn128m
+    command: sh mqnamesrv
+    networks:
+      - rocketmq
+
+  broker:
+    image: apache/rocketmq:5.3.2
+    container_name: volei-rmqbroker
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+      - "10912:10912"
+    environment:
+      - NAMESRV_ADDR=namesrv:9876
+      - HEAP_OPTS=-Xms512m -Xmx512m -Xmn256m -XX:MaxDirectMemorySize=256m
+    depends_on:
+      - namesrv
+    command: sh mqbroker
+    networks:
+      - rocketmq
+
+  proxy:
+    image: apache/rocketmq:5.3.2
+    container_name: volei-rmqproxy
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    restart: on-failure
+    environment:
+      - NAMESRV_ADDR=namesrv:9876
+      - HEAP_OPTS=-Xms256m -Xmx256m -Xmn128m
+    depends_on:
+      - namesrv
+      - broker
+    command: sh mqproxy
+    networks:
+      - rocketmq
+
+  topic-init:
+    image: apache/rocketmq:5.3.2
+    container_name: volei-rmq-init
+    environment:
+      - NAMESRV_ADDR=namesrv:9876
+      - HEAP_OPTS=-Xms128m -Xmx128m
+    depends_on:
+      - namesrv
+      - broker
+      - proxy
+    entrypoint: >
+      sh -c "
+      until sh mqadmin clusterList -n namesrv:9876 | grep -q DefaultCluster; do
+        echo 'Aguardando broker registrar no NameServer...';
+        sleep 2;
+      done;
+      sh mqadmin updateTopic -n namesrv:9876 -t volei-eventos -c DefaultCluster -a +message.type=NORMAL;
+      sh mqadmin updateSubGroup -n namesrv:9876 -g volei-eventos-consumer -c DefaultCluster;
+      echo 'Topico volei-eventos e grupo volei-eventos-consumer configurados.';
+      "
+    networks:
+      - rocketmq
+
+networks:
+  rocketmq:
+    driver: bridge

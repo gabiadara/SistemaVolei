@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RocketMQ | Gabriela Adara Amarante</title>
+<style>
+:root{--bg:#fff5f8;--card:#fff;--pink:#e8588d;--rose:#f7b6cd;--soft:#ffe3ec;--txt:#5a2a3c;--mut:#8d5e70}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:Georgia,'Segoe UI',serif}
+.slide{position:absolute;inset:0;padding:6vh 9vw 10vh;display:none;flex-direction:column;justify-content:center;overflow:auto}
+.slide.on{display:flex}
+.fl{position:fixed;font-size:clamp(34px,6vw,80px);opacity:.55;pointer-events:none;z-index:0}
+.f1{top:2vh;left:2vw}.f2{top:3vh;right:3vw;transform:rotate(20deg)}.f3{bottom:8vh;left:3vw;transform:rotate(-15deg)}.f4{bottom:7vh;right:2vw}
+.slide>*{position:relative;z-index:1}
+.eb{font:800 12px system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);margin-bottom:12px}
+h1{font-size:clamp(44px,7vw,90px);margin:0 0 12px;color:var(--pink);line-height:1}
+h2{font-size:clamp(28px,3.6vw,46px);margin:0 0 16px;color:var(--pink)}
+h3{margin:0 0 6px;font-size:clamp(17px,1.7vw,22px)}
+p,li{font:clamp(15px,1.4vw,19px)/1.55 system-ui;color:var(--mut);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:2px solid var(--rose);border-radius:20px;padding:18px;box-shadow:0 6px 18px #e8588d18}
+.card p{font-size:clamp(13px,1.15vw,16px);margin:0}
+.big{font-size:32px;margin-bottom:4px}
+.pill{display:inline-block;background:var(--soft);border:1px solid var(--rose);border-radius:99px;padding:6px 14px;margin:4px 6px 0 0;font:600 14px system-ui;color:var(--txt)}
+pre{background:#4a2234;color:#ffe3ec;border-radius:14px;padding:14px 16px;font:clamp(11px,1.05vw,14px)/1.55 ui-monospace,monospace;overflow:auto;margin:8px 0;white-space:pre-wrap}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.flow .card{flex:1;min-width:130px;text-align:center}
+.ar{color:var(--pink);font-size:26px}
+.note{display:none;margin-top:14px;background:var(--soft);border-left:4px solid var(--pink);border-radius:8px;padding:10px 14px;font:14px/1.5 system-ui}
+.note.show{display:block}
+button{border:0;border-radius:10px;background:var(--pink);color:#fff;font:700 14px system-ui;padding:9px 14px;cursor:pointer}
+button.s{background:#fff;color:var(--pink);border:1px solid var(--rose)}
+.bar{position:fixed;bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;font:12px system-ui;color:var(--mut);background:linear-gradient(transparent,#fff5f8);z-index:5}
+.bar div{display:flex;gap:8px;align-items:center}
+a{color:var(--pink)}
+.demo-video{width:100%;max-height:55vh;display:block;border-radius:14px;background:#4a2234;object-fit:contain}
+@media(max-width:760px){.grid,.g2,.g4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="fl f1">🌸</div>
+<div class="fl f2">🌷</div>
+<div class="fl f3">🌺</div>
+<div class="fl f4">🌼</div>
+
+<section class="slide on">
+ <div class="eb">Seminário • Padrões de Integração, Microsserviços e Mensageria</div>
+ <h1>🌸 RocketMQ</h1>
+ <p style="font-size:clamp(20px,2.2vw,28px)">Mensageria distribuída para sistemas que precisam conversar sem esperar uns pelos outros.</p>
+ <div style="margin-top:18px">
+  <span class="pill">Gabriela Adara Amarante</span>
+ </div>
+ <div class="note"><b>Fala:</b> Hoje vou apresentar o Apache RocketMQ: o que é, como funciona, onde é usado e uma demonstração prática com Docker.</div>
+</section>
+
+<section class="slide">
+ <div class="eb">01 • Definição</div>
+ <h2>O que é o RocketMQ?</h2>
+ <p>É uma plataforma de mensagens e streaming distribuída, de código aberto, com baixa latência, alta confiabilidade e capacidade para enormes volumes de mensagens. Um sistema envia o recado, outro recebe depois, e o RocketMQ guarda e entrega.</p>
+ <div class="grid g4">
+  <div class="card"><div class="big">📅</div><h3>Criação</h3><p>Nasceu por volta de 2012 e foi doado à Apache em 2016. Virou projeto de topo em 2017.</p></div>
+  <div class="card"><div class="big">🏢</div><h3>Empresa</h3><p>Criado pela Alibaba, hoje mantido pela Apache Software Foundation.</p></div>
+  <div class="card"><div class="big">☕</div><h3>Linguagem</h3><p>Escrito em Java, com clientes para várias linguagens.</p></div>
+  <div class="card"><div class="big">🆕</div><h3>Versão 5</h3><p>Arquitetura mais moderna, com Proxy separando o acesso dos clientes.</p></div>
+ </div>
+ <div class="note"><b>Fala:</b> Ele foi criado dentro da Alibaba para lidar com muito tráfego e depois virou projeto da Apache. É open source e escrito em Java.</div>
+</section>
+
+<section class="slide">
+ <div class="eb">02 • Funcionamento</div>
+ <h2>Como uma mensagem viaja?</h2>
+ <div class="flow">
+  <div class="card"><div class="big">📤</div><h3>Producer</h3><p>Quem envia a mensagem</p></div>
+  <div class="ar">➜</div>
+  <div class="card"><div class="big">📮</div><h3>Broker</h3><p>Guarda a mensagem em um Topic</p></div>
+  <div class="ar">➜</div>
+  <div class="card"><div class="big">📥</div><h3>Consumer</h3><p>Quem recebe e processa</p></div>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>🧭 NameServer</h3><p>Funciona como uma "lista telefônica": diz aos clientes onde cada Topic está.</p></div>
+  <div class="card"><h3>🌐 Proxy</h3><p>Porta de entrada dos clientes na versão 5, fala com o Broker.</p></div>
+  <div class="card"><h3>🏷️ Topic</h3><p>O assunto da mensagem. Vários consumidores podem assinar o mesmo Topic.</p></div>
+ </div>
+ <div class="note"><b>Fala:</b> O Producer envia para um Topic. O Broker armazena. O Consumer lê. O NameServer ajuda todo mundo a se encontrar.</div>
+</section>
+
+<section class="slide">
+ <div class="eb">03 • Aplicações</div>
+ <h2>Onde ele é usado?</h2>
+ <div class="grid">
+  <div class="card"><div class="big">🛒</div><h3>Pedidos e pagamentos</h3><p>Compra feita, estoque e cobrança atualizados em etapas separadas.</p></div>
+  <div class="card"><div class="big">🔔</div><h3>Notificações</h3><p>E-mails e avisos enviados em segundo plano, sem travar o sistema.</p></div>
+  <div class="card"><div class="big">📈</div><h3>Picos de acesso</h3><p>Absorve muito movimento, como promoções e eventos de grande tráfego.</p></div>
+ </div>
+ <p style="margin-top:14px">Também aparece em integração entre microsserviços e processamento de eventos e logs.</p>
+ <div class="note"><b>Fala:</b> Serve para desacoplar sistemas, tratar picos e executar tarefas em segundo plano.</div>
+</section>
+
+<section class="slide">
+ <div class="eb">04 • Exemplo prático</div>
+ <h2>Rodando com Docker 🐳</h2>
+ <p>O ambiente foi iniciado com Docker Compose, utilizando a imagem Apache RocketMQ 5.3.2:</p>
+ <pre>docker compose up -d
+docker ps</pre>
+ <p>Depois, foram criados o tópico e o grupo de consumidores:</p>
+ <pre>docker exec -it rmqbroker sh mqadmin updatetopic -t TestTopic -c DefaultCluster
+docker exec -it rmqbroker sh mqadmin updateSubGroup -c DefaultCluster -g YourConsumerGroup</pre>
+ <p>O projeto Java utiliza a dependência <b>rocketmq-client-java 5.0.7</b> e se conecta ao Proxy pelo endereço <b>127.0.0.1:8081</b>.</p>
+ <div class="note"><b>Fala:</b> Primeiro iniciei os serviços com Docker Compose. Depois criei o tópico TestTopic e o grupo de consumidores. Por fim, usei dois programas Java para enviar e receber uma mensagem.</div>
+</section>
+
+<section class="slide">
+ <div class="eb">05 • Demonstração</div>
+ <h2>Execução prática 🌷</h2>
+ <div class="card" style="text-align:center">
+  <video class="demo-video" controls preload="metadata">
+   <source src="exemplo_pratico.mp4" type="video/mp4">
+   Seu navegador não suporta a reprodução deste vídeo.
+  </video>
+  <p style="margin-top:12px">Demonstração real: envio e recebimento de mensagens com Apache RocketMQ.</p>
+ </div>
+ <div class="note"><b>Fala:</b> Nesta demonstração, primeiro inicio o Consumer, que fica aguardando mensagens. Depois executo o Producer, que envia "Pedido #1042 criado". Por fim, podemos observar que o Consumer recebe a mensagem.</div>
+</section>
+
+<section class="slide">
+ <div class="eb">06 • Conclusão</div>
+ <h2>Resumindo 🌺</h2>
+ <p style="font-size:clamp(22px,2.6vw,34px);color:var(--txt)">O RocketMQ é um <b style="color:var(--pink)">carteiro confiável</b> entre sistemas: entrega os recados no tempo certo, mesmo com muito movimento.</p>
+ <div>
+  <span class="pill">Criado pela Alibaba</span>
+  <span class="pill">Projeto Apache</span>
+  <span class="pill">Producer • Broker • Consumer</span>
+ </div>
+ <h3 style="margin-top:20px">Referências</h3>
+ <ul>
+  <li><a href="https://rocketmq.apache.org/" target="_blank">Site oficial do Apache RocketMQ</a></li>
+  <li><a href="https://rocketmq.apache.org/docs/quickStart/02quickstartWithDocker" target="_blank">Quick start com Docker</a></li>
+  <li><a href="https://hub.docker.com/r/apache/rocketmq" target="_blank">Imagem apache/rocketmq no Docker Hub</a></li>
+ </ul>
+ <p><b>Obrigada! Alguma pergunta?</b></p>
+ <div class="note"><b>Fala:</b> Em resumo, o RocketMQ ajuda sistemas a se comunicarem sem dependência direta. Obrigada!</div>
+</section>
+
+<div class="bar">
+ <span>ROCKETMQ / GABRIELA ADARA AMARANTE</span>
+ <div>
+  <button class="s" id="nb">Notas</button>
+  <button id="pv">←</button>
+  <span id="ct">1 / 7</span>
+  <button id="nx">→</button>
+ </div>
+</div>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];
+let i=0;
+
+function show(n){
+ i=Math.max(0,Math.min(S.length-1,n));
+ S.forEach((s,k)=>s.classList.toggle('on',k===i));
+ document.getElementById('ct').textContent=(i+1)+' / '+S.length;
+}
+
+document.getElementById('nx').onclick=()=>show(i+1);
+document.getElementById('pv').onclick=()=>show(i-1);
+
+document.getElementById('nb').onclick=()=>{
+ const note=S[i].querySelector('.note');
+ if(note)note.classList.toggle('show');
+};
+
+document.onkeydown=e=>{
+ if(['ArrowRight',' ','PageDown'].includes(e.key)){
+  e.preventDefault();
+  show(i+1);
+ }
+ if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);
+ if(e.key.toLowerCase()==='n')document.getElementById('nb').click();
+};
+</script>
+</body>
+</html>
